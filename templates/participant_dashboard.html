@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Participant Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 text-primary mb-1">Approved Events</h1>
+        <p class="text-muted mb-0">Find and register for upcoming events.</p>
+    </div>
+    <div class="card card-stat"><div class="card-body py-2 px-3"><span class="text-muted">My Registrations</span> <span class="fw-bold">{{ registration_count }}</span></div></div>
+</div>
+<form class="content-panel p-3 mb-4" method="get">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4"><label class="form-label">Search by Title</label><input class="form-control" name="title" value="{{ filters.title }}"></div>
+        <div class="col-md-3"><label class="form-label">Filter by Date</label><input class="form-control" type="date" name="date" value="{{ filters.date }}"></div>
+        <div class="col-md-3"><label class="form-label">Filter by Location</label><input class="form-control" name="location" value="{{ filters.location }}"></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Filter</button></div>
+    </div>
+</form>
+<div class="row g-4">
+    {% for event in events %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between gap-2 mb-2">
+                        <h2 class="h5 text-primary mb-0">{{ event.title }}</h2>
+                        <span class="badge badge-soft">{{ event.seats_left }} left</span>
+                    </div>
+                    <p class="text-muted small mb-2">{{ event.date }} at {{ event.time }}</p>
+                    <p class="mb-2">{{ event.location }}</p>
+                    <p class="text-muted">{{ event.description|truncatewords:20 }}</p>
+                </div>
+                <div class="card-footer bg-white border-0 d-flex gap-2">
+                    <a class="btn btn-outline-primary btn-sm flex-fill" href="{% url 'event_detail' event.pk %}">Details</a>
+                    {% if event.pk in registered_event_ids %}
+                        <button class="btn btn-success btn-sm flex-fill" disabled>Registered</button>
+                    {% elif event.is_full %}
+                        <button class="btn btn-secondary btn-sm flex-fill" disabled>Full</button>
+                    {% else %}
+                        <form method="post" action="{% url 'register_event' event.pk %}" class="flex-fill">
+                            {% csrf_token %}
+                            <button class="btn btn-primary btn-sm w-100" type="submit">Register</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="content-panel p-5 text-center text-muted">No approved events found.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

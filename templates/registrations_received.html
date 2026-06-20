@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Registrations Received{% endblock %}
+{% block content %}
+<h1 class="h3 text-primary mb-4">Registrations Received</h1>
+<div class="content-panel p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary"><tr><th>Participant</th><th>Email</th><th>Event</th><th>Registered At</th></tr></thead>
+            <tbody>
+            {% for registration in registrations %}
+                <tr>
+                    <td>{{ registration.user.get_full_name|default:registration.user.username }}</td>
+                    <td>{{ registration.user.email }}</td>
+                    <td>{{ registration.event.title }}</td>
+                    <td>{{ registration.registered_at }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No registrations received yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

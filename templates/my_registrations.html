@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}My Registrations{% endblock %}
+{% block content %}
+<h1 class="h3 text-primary mb-4">My Registrations</h1>
+<div class="content-panel p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary"><tr><th>Event</th><th>Date</th><th>Location</th><th>Registered At</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+            {% for registration in registrations %}
+                <tr>
+                    <td><a href="{% url 'event_detail' registration.event.pk %}" class="fw-semibold text-decoration-none">{{ registration.event.title }}</a></td>
+                    <td>{{ registration.event.date }} {{ registration.event.time }}</td>
+                    <td>{{ registration.event.location }}</td>
+                    <td>{{ registration.registered_at }}</td>
+                    <td class="text-end">
+                        <form method="post" action="{% url 'cancel_registration' registration.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">You have not registered for any events.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="content-panel p-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <h1 class="h3 text-primary">{{ event.title }}</h1>
+            <p class="text-muted mb-0">{{ event.date }} at {{ event.time }} · {{ event.location }}</p>
+        </div>
+        <span class="badge badge-soft align-self-start">{{ event.get_status_display }}</span>
+    </div>
+    <hr>
+    <p>{{ event.description }}</p>
+    <div class="row g-3 my-3">
+        <div class="col-md-4"><div class="card card-stat"><div class="card-body"><div class="text-muted">Capacity</div><div class="fs-4 fw-bold">{{ event.capacity }}</div></div></div></div>
+        <div class="col-md-4"><div class="card card-stat"><div class="card-body"><div class="text-muted">Registered</div><div class="fs-4 fw-bold">{{ event.registrations_count }}</div></div></div></div>
+        <div class="col-md-4"><div class="card card-stat"><div class="card-body"><div class="text-muted">Seats Left</div><div class="fs-4 fw-bold">{{ event.seats_left }}</div></div></div></div>
+    </div>
+    {% if user.role == 'participant' %}
+        {% if registration %}
+            <a class="btn btn-success disabled">Already Registered</a>
+        {% elif event.is_full %}
+            <button class="btn btn-secondary" disabled>Event Full</button>
+        {% else %}
+            <form method="post" action="{% url 'register_event' event.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-primary" type="submit">Register for Event</button>
+            </form>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="{% url 'participant_dashboard' %}">Back</a>
+    {% else %}
+        <a class="btn btn-outline-primary" href="{% url 'edit_event' event.pk %}">Edit</a>
+        <a class="btn btn-outline-secondary" href="{% url 'organizer_dashboard' %}">Back</a>
+    {% endif %}
+</div>
+{% endblock %}
